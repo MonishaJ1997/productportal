@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product Listing Portal</title>
+    <style>
+        body { font-family: Arial; margin:0; padding:0; background:#f9f9f9; }
+        .container { width: 80%; margin: 20px auto; }
+        .sticky-form {
+            position: sticky;
+            top: 0;
+            background: #fff;
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+            z-index: 100;
+        }
+        .product { border:1px solid #ddd; padding:10px; margin-bottom:10px; border-radius:5px; background:#fff; }
+        .pagination a, .pagination strong { margin:0 5px; text-decoration:none; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Search & Filter Form -->
+    <div class="sticky-form">
+        <form method="get" style="display:flex; gap:10px; flex-wrap:wrap;">
+            <input type="text" name="q" placeholder="Search by name or brand" value="{{ q|default:'' }}">
+            <input type="number" name="min_price" placeholder="Min Price" value="{{ min_price|default:'' }}">
+            <input type="number" name="max_price" placeholder="Max Price" value="{{ max_price|default:'' }}">
+            <select name="availability">
+                <option value="">All</option>
+                <option value="available" {% if availability|default:'' == 'available' %}selected{% endif %}>Available</option>
+                <option value="not_available" {% if availability|default:'' == 'not_available' %}selected{% endif %}>Not Available</option>
+            </select>
+            <button type="submit">Filter</button>
+        </form>
+        <p>Total Results Found: {{ total_results }}</p>
+    </div>
+
+    <!-- Product List -->
+    {% for product in page_obj %}
+        <div class="product">
+            <h2>{{ product.name }}</h2>
+            <p>Brand: {{ product.brand }}</p>
+            <p>Price: Rs. {{ product.price }}</p>
+            <p>Status: {% if product.is_available %}Available{% else %}Not Available{% endif %}</p>
+        </div>
+    {% empty %}
+        <p>No products found.</p>
+    {% endfor %}
+
+    <!-- Pagination -->
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if availability %}&availability={{ availability }}{% endif %}">Prev</a>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+                <strong>[{{ num }}]</strong>
+            {% else %}
+                <a href="?page={{ num }}{% if q %}&q={{ q }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if availability %}&availability={{ availability }}{% endif %}">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if availability %}&availability={{ availability }}{% endif %}">Next</a>
+        {% endif %}
+    </div>
+
+</div>
+</body>
+</html>
